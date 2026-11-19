@@ -1,0 +1,46 @@
+grafana:
+  enabled: true
+
+  grafana.ini:
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+
+  service:
+    type: ClusterIP
+  persistence:
+    enabled: false
+  sidecar:
+    datasources:
+      enabled: true
+      initDatasources: false
+
+prometheus:
+  service:
+    type: ClusterIP
+  prometheusSpec:
+    retention: 24h
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        memory: 2Gi
+
+alertmanager:
+  enabled: true
+
+kubeEtcd:
+  enabled: false
+
+kubeControllerManager:
+  enabled: false
+
+kubeScheduler:
+  enabled: false
+
+kubeProxy:
+  enabled: false
+

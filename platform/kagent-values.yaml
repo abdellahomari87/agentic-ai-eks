@@ -1,0 +1,123 @@
+fullnameOverride: kagent
+
+providers:
+  default: openAI
+  openAI:
+    provider: OpenAI
+    model: gpt-6.2-sol
+    apiKeySecretRef: kagent-kodekey
+    apiKeySecretKey: OPENAI_API_KEY
+    config:
+      baseUrl: https://api.ai.kodekloud.com/v1
+
+ui:
+  service:
+    type: ClusterIP
+
+database:
+  postgres:
+    bundled:
+      enabled: true
+      storage: 1Gi
+      storageClassName: kagent-gp3
+
+extraObjects:
+  - apiVersion: storage.k8s.io/v1
+    kind: StorageClass
+    metadata:
+      name: kagent-gp3
+    provisioner: ebs.csi.aws.com
+    parameters:
+      type: gp3
+      encrypted: "true"
+    volumeBindingMode: WaitForFirstConsumer
+    allowVolumeExpansion: true
+    reclaimPolicy: Delete
+    
+  - apiVersion: kagent.dev/v1alpha2
+    kind: Agent
+    metadata:
+      name: ops-coordinator
+      namespace: kagent
+    spec:
+      description: Coordinateur de diagnostic Kubernetes et métriques.
+      type: Declarative
+      declarative:
+        modelConfig: default-model-config
+        systemMessage: |
+          Tu coordonnes les diagnostics du lab Kubernetes.
+
+          Pour chaque investigation :
+          1. Appelle k8s-agent pour examiner les Deployments, les pods,
+             les images, les états et les événements pertinents.
+          2. Appelle observability-agent pour interroger les métriques
+             pertinentes dans Prometheus via Grafana.
+          3. Croise leurs résultats et présente une synthèse :
+             état actuel, preuves, impact, cause probable et correction proposée.
+
+          Demande explicitement aux deux agents de travailler en lecture seule.
+          Ne demande et n'effectue aucune modification de ressource.
+          Si une donnée manque ou qu'un outil échoue, indique-le clairement.
+          Distingue les observations des hypothèses.
+          Une collecte Prometheus réussie ne prouve pas à elle seule
+          que toute l'application fonctionne correctement.
+          Réponds en français.
+
+        tools:
+          - type: Agent
+            agent:
+              name: k8s-agent
+
+          - type: Agent
+            agent:
+              name: observability-agent
+
+substrate:
+  enabled: false
+
+kmcp:
+  enabled: false
+
+k8s-agent:
+  enabled: true
+
+promql-agent:
+  enabled: true
+
+observability-agent:
+  enabled: true
+
+helm-agent:
+  enabled: false
+
+argo-rollouts-agent:
+  enabled: false
+
+cilium-debug-agent:
+  enabled: false
+
+cilium-manager-agent:
+  enabled: false
+
+cilium-policy-agent:
+  enabled: false
+
+istio-agent:
+  enabled: false
+
+kgateway-agent:
+  enabled: false
+
+grafana-mcp:
+  enabled: true
+  fullnameOverride: kagent-grafana-mcp
+
+  args:
+    - "--allowed-hosts"
+    - "kagent-grafana-mcp.kagent:8000,localhost:8000,127.0.0.1:8000"
+
+  grafana:
+    url: http://kube-prometheus-stack-grafana.monitoring:80
+
+kagent-tools:
+  enabled: true

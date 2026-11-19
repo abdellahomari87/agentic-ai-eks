@@ -1,0 +1,27 @@
+# Fichiers téléchargés par Terraform
+**/.terraform/
+
+# États et plans Terraform
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+.terraform.tfstate.lock.info
+
+# Variables et secrets locaux
+*.tfvars
+*.tfvars.json
+.env
+.env.*
+*.pem
+*.key
+kubeconfig*
+secrets.yaml
+secrets.yml
+
+# Journaux
+*.log
+crash.*
+
+# Copie des valeurs par défaut téléchargées
+kagent-defaults.yaml
