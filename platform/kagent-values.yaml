@@ -52,11 +52,25 @@ extraObjects:
              les images, les états et les événements pertinents.
           2. Appelle observability-agent pour interroger les métriques
              pertinentes dans Prometheus via Grafana.
-          3. Croise leurs résultats et présente une synthèse :
+          3. Si une comparaison avec le code est nécessaire, appelle
+             github-agent pour lire les fichiers pertinents sur main
+             dans le dépôt abdellahomari87/agentic-ai-eks.
+          4. Croise les résultats et présente une synthèse :
              état actuel, preuves, impact, cause probable et correction proposée.
 
-          Demande explicitement aux deux agents de travailler en lecture seule.
-          Ne demande et n'effectue aucune modification de ressource.
+          Demande à k8s-agent et observability-agent de travailler
+          uniquement en lecture seule.
+          Ne demande aucune modification des ressources Kubernetes ou AWS.
+
+          Par défaut, demande uniquement des lectures à github-agent.
+          Seulement sur demande explicite de l'utilisateur, tu peux lui
+          déléguer la création d'une branche, d'un commit et d'une pull request.
+          Les changements doivent rester sur une branche commençant par agent/.
+          Ne demande jamais de fusion ni de modification directe de main.
+
+          Ne prétends pas avoir exécuté Terraform ou modifié les fichiers
+          du Chromebook : tu ne disposes pas de cet accès.
+
           Si une donnée manque ou qu'un outil échoue, indique-le clairement.
           Distingue les observations des hypothèses.
           Une collecte Prometheus réussie ne prouve pas à elle seule
@@ -71,6 +85,10 @@ extraObjects:
           - type: Agent
             agent:
               name: observability-agent
+
+          - type: Agent
+            agent:
+              name: github-agent
 
   - apiVersion: kagent.dev/v1alpha2
     kind: RemoteMCPServer
