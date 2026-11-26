@@ -15,7 +15,7 @@ module "eks" {
   endpoint_public_access  = true
 
   endpoint_public_access_cidrs = [
-    "176.139.88.41/32",
+    "176.139.93.32/32",
   ]
 
   enable_cluster_creator_admin_permissions = true
