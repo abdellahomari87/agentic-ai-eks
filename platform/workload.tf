@@ -9,7 +9,7 @@ resource "helm_release" "podinfo" {
 
   values = [
     yamlencode({
-      replicaCount = 1
+      replicaCount = 2
 
       service = {
         type = "ClusterIP"
