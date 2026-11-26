@@ -111,7 +111,7 @@ extraObjects:
           value: "false"
 
         - name: X-MCP-Tools
-          value: "get_file_contents,list_branches,create_branch,push_files,create_pull_request,pull_request_read"
+          value: "get_file_contents,list_branches,list_pull_requests,create_branch,push_files,create_pull_request,pull_request_read"
 
   - apiVersion: kagent.dev/v1alpha2
     kind: Agent
@@ -157,6 +157,7 @@ extraObjects:
               toolNames:
                 - get_file_contents
                 - list_branches
+                - list_pull_requests
                 - create_branch
                 - push_files
                 - create_pull_request
