@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-remediation-lab
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: node-remediation-lab
+      rules:
+        - alert: LabPodUnschedulable
+          expr: kube_pod_status_unschedulable{namespace="remediation-lab"} == 1
+          for: 1m
+          labels:
+            severity: warning
+            remediation_scope: lab
+          annotations:
+            summary: "Un pod du lab reste non planifiable"
+            description: "Examiner le pod et les événements avant toute remédiation."
