@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: node-remediation-code
+  namespace: {{ .Release.Namespace }}
+data:
+  server.py: |
+{{ .Files.Get "files/server.py" | indent 4 }}
+  requirements.txt: |
+{{ .Files.Get "files/requirements.txt" | indent 4 }}

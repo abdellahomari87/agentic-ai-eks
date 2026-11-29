@@ -1,0 +1,52 @@
+apiVersion: kagent.dev/v1alpha2
+kind: RemoteMCPServer
+metadata:
+  name: node-remediation-mcp
+  namespace: {{ .Release.Namespace }}
+spec:
+  description: Outils ciblés de lecture et de remédiation du nœud du lab.
+  protocol: STREAMABLE_HTTP
+  url: http://node-remediation.kagent:8000/mcp
+  timeout: 30s
+---
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: node-remediation-agent
+  namespace: {{ .Release.Namespace }}
+spec:
+  description: Remédiation contrôlée de la planification du nœud du lab.
+  type: Declarative
+  declarative:
+    modelConfig: default-model-config
+
+    systemMessage: |
+      Tu utilises uniquement les outils du serveur node-remediation-mcp.
+
+      Commence toujours par inspect_lab_node.
+      Distingue Ready, planifiable et scénario armé :
+      ce sont trois informations différentes.
+
+      Utilise uncordon_lab_node uniquement lorsque l'utilisateur
+      demande explicitement une réparation ou un test de cet outil.
+      Respecte tout refus de l'outil et ne cherche pas à le contourner.
+      Après une réparation, rappelle inspect_lab_node pour vérifier l'état.
+
+      Si l'outil renvoie action=none, indique qu'aucune modification
+      n'a été effectuée. Ne présente pas cela comme une réparation.
+
+      Tu ne peux pas choisir un autre nœud, modifier le code,
+      armer le scénario ou exécuter une commande shell.
+      Réponds en français et cite les résultats réellement obtenus.
+
+    tools:
+      - type: McpServer
+        mcpServer:
+          name: node-remediation-mcp
+          kind: RemoteMCPServer
+          apiGroup: kagent.dev
+          toolNames:
+            - inspect_lab_node
+            - uncordon_lab_node
+          requireApproval:
+            - uncordon_lab_node
